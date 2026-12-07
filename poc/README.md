@@ -35,7 +35,8 @@ python3 negative_control_literal_dotdot.py
 ## Expected
 
 - `poc_path_traversal.py`: `FILE_EXISTS: True`, body equals the marker, tool
-  result is `isError: true`.
+  result is `isError: true`; `META_EXISTS: True` with the JSON sidecar at
+  `OWNED.txt.meta` written to the same attacker-chosen path.
 - `poc_rce_via_bashrc.py`: `BASHRC_WRITTEN: True`, `MARKER: RCE_OK`.
 - `negative_control_literal_dotdot.py`: `ESCAPED_TARGET_EXISTS: False` and the
   cache path is under `$HOME/.cache/hyper-mcp/...`.
