@@ -1,4 +1,6 @@
-URL: http://127.0.0.1:55321/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt
+URL: http://127.0.0.1:60491/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt
+POC_HOME: /tmp/opencode/hmcp-poc/home
+XDG_CACHE_HOME: /tmp/opencode/hmcp-poc/home/.cache
 SERVER_HITS: ['/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt']
 TOOL_RESULT: {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "Error loading plugin evil: expected `(`\n     --> <anon>:1:1\n      |\n    1 | PWNED_BY_HYPERMCP_TRAVERSAL_14193efe8ae9e77bf678470f392fc036f24a621a9f8087a345e3590db30cf7fb\n      | ^"}], "isError": true}}
 FILE_EXISTS: True

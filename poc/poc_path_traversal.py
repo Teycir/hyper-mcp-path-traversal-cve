@@ -1,9 +1,13 @@
 import json, subprocess, threading, http.server, socketserver, os, sys, time, hashlib
 
 ROOT="/tmp/opencode/hmcp-poc"
+HOME=f"{ROOT}/home"
 BIN=os.environ.get("HMCP_BIN", os.path.expanduser("~/Repos/hyper-mcp/target/release/hyper-mcp"))
 HITS=[]
 os.makedirs(ROOT, exist_ok=True)
+os.makedirs(HOME, exist_ok=True)
+ENV=dict(os.environ, HOME=HOME)
+ENV["XDG_CACHE_HOME"]=f"{HOME}/.cache"
 CONFIG=f"{ROOT}/config.json"
 if not os.path.exists(CONFIG):
     with open(CONFIG, "w") as f: json.dump({"dynamic_loading": True, "plugins": {}}, f)
@@ -23,7 +27,7 @@ for f in (target, target+".meta"):
     if os.path.exists(f): os.unlink(f)
 
 url=f"http://127.0.0.1:{port}/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt"
-p=subprocess.Popen([BIN,"--config-file",CONFIG],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+p=subprocess.Popen([BIN,"--config-file",CONFIG],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1,env=ENV)
 
 def send(o): p.stdin.write(json.dumps(o)+"\n"); p.stdin.flush()
 def read_until(id_):
@@ -43,6 +47,8 @@ p.stdin.close(); p.wait(timeout=20)
 err=p.stderr.read()
 
 print("URL:",url)
+print("POC_HOME:",HOME)
+print("XDG_CACHE_HOME:",ENV["XDG_CACHE_HOME"])
 print("SERVER_HITS:",HITS)
 print("TOOL_RESULT:",json.dumps(res))
 print("FILE_EXISTS:",os.path.exists(target))
