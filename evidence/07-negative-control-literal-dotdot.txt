@@ -1,0 +1,6 @@
+URL: http://127.0.0.1:36979/../../../../tmp/opencode/hmcp-poc/NEG.txt
+SERVER_HITS: ['/tmp/opencode/hmcp-poc/NEG.txt']
+TOOL_IS_ERROR: True
+ESCAPED_TARGET_EXISTS: False
+CACHE_PATH_FOUND: ['$HOME/.cache/hyper-mcp/http/127.0.0.1/36979/tmp/opencode/hmcp-poc/NEG.txt']
+CACHE_SHA256: 64bec3818fa1310fb0205b7096518d3878267c43f66662e6e3f4a26b69c92da4

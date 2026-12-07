@@ -1,0 +1,10 @@
+NVD keyword hyper-mcp:
+2
+CVE-2026-108698
+CVE-2026-108699
+OSV crates.io hyper-mcp:
+{}
+GitHub security advisories:
+[]
+GitHub issue search path traversal:
+1

@@ -1,0 +1,26 @@
+    25	    .await
+    26	}
+    27	
+    28	async fn load_wasm_from_s3_or_cache(s3_client: &Client, url: &Url) -> Result<Vec<u8>> {
+    29	    if url.scheme() != "s3" {
+    30	        return Err(anyhow!("Invalid S3 URL (missing s3://): {url}"));
+    31	    }
+    32	
+    33	    let mut wasm_path = cache_dir();
+    34	    wasm_path.push(url.scheme());
+    35	    let bucket = url
+    36	        .host_str()
+    37	        .ok_or_else(|| anyhow::anyhow!("S3 URL must have a valid bucket name in the host"))?;
+    38	    wasm_path.push(bucket);
+    39	    for path_segment in url
+    40	        .path_segments()
+    41	        .ok_or_else(|| anyhow!("URL cannot be a base"))?
+    42	    {
+    43	        if !(path_segment.is_empty() || path_segment == "." || path_segment == "..") {
+    44	            wasm_path.push(percent_decode_str(path_segment).decode_utf8()?.as_ref() as &str);
+    45	        }
+    46	    }
+    47	
+    48	    let mut request = s3_client
+    49	        .get_object()
+    50	        .bucket(bucket)

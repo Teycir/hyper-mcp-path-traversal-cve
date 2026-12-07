@@ -1,0 +1,11 @@
+Duplicate / novelty check detail — 2026-12-07T15:53:50Z
+
+NVD keywordSearch=hyper-mcp total=2: CVE-2026-108698, CVE-2026-108699.
+Both describe OCI/Cosign signature verification flaws in src/wasm/oci.rs (CWE-367 / CWE-347). Neither references cache path construction, percent decoding, src/wasm/http.rs, or src/wasm/s3.rs.
+
+OSV query (crates.io hyper-mcp): {} (no advisories).
+GitHub repo security-advisories: [] (empty).
+GitHub issue search 'path traversal': 0; 'percent_decode': 0; 'load_plugin': 1 (issue #131, feature request for internal load_plugin tool, no vulnerability).
+GitHub issue search 'traversal': 1 hit = PR #21 dependency bump; the word appears only in upstream tokio release notes. Irrelevant.
+
+Upstream HEAD and nightly tag both fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62 (2026-07-07); vulnerable code unchanged. No fix commit or branch found.
