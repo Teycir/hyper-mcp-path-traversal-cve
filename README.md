@@ -4,7 +4,7 @@ CVE-ready disclosure pack for a verified arbitrary-file-write and code-execution
 flaw in [`hyper-mcp-rs/hyper-mcp`](https://github.com/hyper-mcp-rs/hyper-mcp).
 
 **Public repository:** <https://github.com/Teycir/hyper-mcp-path-traversal-cve>
-(tag `v2.4`).
+(tag `v2.5`; `v2.4` is the publication snapshot).
 
 The HTTP and S3 plugin loaders build a cache path from URL path segments. They
 check the **raw** segment for `.`/`..`, then push the **percent-decoded** value
@@ -128,11 +128,12 @@ script rejects any archive that ships those or fails either checksum manifest.
 - Duplicate/novelty check: 2026-12-07T16:33:08Z, updated 2026-12-07T17:11:16Z; no match for this cache-loader issue; existing GHSA/CVE is unrelated OCI.
 - Vendor notice: draft only; not sent. `SECURITY.md` and private-reporting fields are
   absent upstream, so maintainer notification is delegated to VulnCheck.
-- VulnCheck: submission bundle prepared 2026-12-07T17:45:33Z under
-  [`submission/vulncheck/`](submission/vulncheck/); no reporter-to-maintainer contact.
+- VulnCheck: submitted 2026-12-07T18:00:02Z, case
+  `38ff3169-f8b8-4c4d-b252-26c41f70352b`; maintainer notification delegated to
+  VulnCheck, no reporter-to-maintainer contact.
 - Published: 2026-12-07T17:49:42Z at
-  <https://github.com/Teycir/hyper-mcp-path-traversal-cve> (tag `v2.4`); shared with
-  VulnCheck as the public reproduction package.
+  <https://github.com/Teycir/hyper-mcp-path-traversal-cve> (tag `v2.4`; current
+  submission tag `v2.5`).
 - CVE: not assigned. See [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md).
 
 ## License
