@@ -263,7 +263,7 @@ c78a2cd53c4a78aef24e23a0fb44a1f03a5cb6aa3f8b3a94bd091bef2283d81e  poc/poc_path_t
 
 - rustc 1.96.1 (31fca3adb 2026-06-26), cargo 1.96.1
 - Python 3.12.3
-- hyper-mcp 0.8.3, commit fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62
+- hyper-mcp source `v0.8.3` (tag object `b1285f0...`, commit `08353e8...`); runtime test at upstream `main` `fb2b24f` (loader source identical to `v0.8.3`)
 - curl 8.x, jq, git
 
 ### 5.3 Falsified / refuted items
