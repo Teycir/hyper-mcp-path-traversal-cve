@@ -1,7 +1,11 @@
 import json, subprocess, threading, http.server, socketserver, os, glob, hashlib
 ROOT="/tmp/opencode/hmcp-poc"
-BIN=os.path.expanduser("~/Repos/hyper-mcp/target/release/hyper-mcp")
+BIN=os.environ.get("HMCP_BIN", os.path.expanduser("~/Repos/hyper-mcp/target/release/hyper-mcp"))
 HITS=[]
+os.makedirs(ROOT, exist_ok=True)
+CONFIG=f"{ROOT}/config.json"
+if not os.path.exists(CONFIG):
+    with open(CONFIG, "w") as f: json.dump({"dynamic_loading": True, "plugins": {}}, f)
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         HITS.append(self.path); body=b"NEG_CONTROL_BODY"
@@ -12,7 +16,7 @@ threading.Thread(target=srv.serve_forever,daemon=True).start()
 target=f"{ROOT}/NEG.txt"
 if os.path.exists(target): os.unlink(target)
 url=f"http://127.0.0.1:{port}/../../../../tmp/opencode/hmcp-poc/NEG.txt"
-p=subprocess.Popen([BIN,"--config-file",f"{ROOT}/config.json"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+p=subprocess.Popen([BIN,"--config-file",CONFIG],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
 def send(o): p.stdin.write(json.dumps(o)+"\n"); p.stdin.flush()
 def read_until(i):
     while True:

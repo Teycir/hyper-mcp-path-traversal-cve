@@ -1,6 +1,12 @@
-    25	    .await
-    26	}
-    27	
+# S3 loader source excerpt — hyper-mcp v0.8.3
+# Tag object: b1285f0a9e15e4c9db090adde75e359ff7f86843
+# Commit:     08353e866c53ff072af932bd977180596a3746f3
+# Command:    git -C ~/Repos/hyper-mcp show 08353e866c53ff072af932bd977180596a3746f3:src/wasm/s3.rs | nl -ba | sed -n '28,90p'
+# Captured:   2026-12-07T17:07:20Z
+# Key lines:  43-44 filter before percent_decode_str; 44 PathBuf::push absolute-replaces;
+#             53-55 companion .meta path; 79-80 create_dir_all(parent);
+#             88 fs::write(&wasm_path); 89 fs::write(meta_path).
+
     28	async fn load_wasm_from_s3_or_cache(s3_client: &Client, url: &Url) -> Result<Vec<u8>> {
     29	    if url.scheme() != "s3" {
     30	        return Err(anyhow!("Invalid S3 URL (missing s3://): {url}"));
@@ -24,3 +30,43 @@
     48	    let mut request = s3_client
     49	        .get_object()
     50	        .bucket(bucket)
+    51	        .key(url.path().trim_start_matches('/'));
+    52	
+    53	    let mut path_str = wasm_path.to_string_lossy().to_string();
+    54	    path_str.push_str(".meta");
+    55	    let meta_path = PathBuf::from(path_str);
+    56	    let mut meta = if meta_path.exists()
+    57	        && let Ok(s) = fs::read_to_string(&meta_path).await
+    58	        && let Ok(m) = serde_json::from_str::<CacheMeta>(&s)
+    59	    {
+    60	        if let Some(etag) = &m.etag {
+    61	            request = request.if_none_match(etag);
+    62	        }
+    63	        if let Some(s) = &m.last_modified
+    64	            && let Some(dt) = DateTime::from_str(s, Format::DateTimeWithOffset).ok()
+    65	        {
+    66	            request = request.if_modified_since(dt);
+    67	        }
+    68	        m
+    69	    } else {
+    70	        CacheMeta {
+    71	            url: url.as_str().to_string(),
+    72	
+    73	            ..Default::default()
+    74	        }
+    75	    };
+    76	    match request.send().await {
+    77	        Ok(response) => match response.body.collect().await {
+    78	            Ok(body) => {
+    79	                if let Some(parent) = wasm_path.parent() {
+    80	                    fs::create_dir_all(parent).await?;
+    81	                }
+    82	                meta.etag = response.e_tag;
+    83	                meta.last_modified = match response.last_modified {
+    84	                    Some(dt) => dt.fmt(Format::DateTimeWithOffset).ok(),
+    85	                    None => None,
+    86	                };
+    87	                let bytes = &body.into_bytes();
+    88	                fs::write(&wasm_path, bytes).await?;
+    89	                fs::write(meta_path, serde_json::to_string(&meta)?).await?;
+    90	                Ok(bytes.to_vec())

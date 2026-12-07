@@ -1,4 +1,4 @@
-# Path Traversal in HTTP/S3 Plugin Cache Path Construction allows Arbitrary File Write and Code Execution
+# Path Traversal in HTTP/S3 Plugin Cache Path Construction allows Arbitrary File Write with Second-Stage Code Execution
 
 ## Report metadata
 
@@ -9,7 +9,8 @@
 | Engagement dir | $HOME/BugBounty/hyper-mcp/20261207/155119 |
 | Generated (UTC) | 2026-12-07T15:55:32Z |
 | Scope | Local build of upstream repository at HEAD; loopback test server; sandbox HOME under /tmp |
-| Status | FINAL |
+| Status | FINAL — v2 |
+| Revision | v2 (2026-12-07T17:04:26Z): CVSS marked provisional; version matrix added; PoC paths/config made reproducible; S3 write evidence expanded; related-GHSA novelty note added. |
 | Publication copy | Local absolute home paths replaced with `$HOME` in this report and `evidence/07-negative-control-literal-dotdot.txt`; semantic content unchanged. |
 
 ## 1. Executive Summary
@@ -18,9 +19,9 @@
 Audit of `hyper-mcp` at upstream HEAD `fb2b24f` (release 0.8.3) to identify a vulnerability not already covered by public CVEs. The plugin loader was reviewed because WebAssembly plugins are explicitly the untrusted-content boundary. Existing CVEs for this product (CVE-2026-108698, CVE-2026-108699) cover OCI/Cosign signature verification in `src/wasm/oci.rs`; neither covers cache path construction.
 
 ### 1.2 Overall Posture
-One High-severity, fully reproduced vulnerability: the HTTP and S3 plugin loaders validate URL path segments for `.`/`..` **before** percent-decoding them, then pass the decoded string to `PathBuf::push`. A `%2F`-prefixed segment decodes to an absolute path, which replaces the cache directory entirely. An attacker who can supply a plugin URL can therefore write attacker-controlled response bytes to any path writable by the hyper-mcp process, outside the WASM sandbox and outside any configured filesystem allowlist. A second-order RCE was demonstrated by overwriting a sandboxed `~/.bashrc` and invoking an interactive shell: the planted command executed.
+One High-severity arbitrary-file-write vulnerability: the HTTP and S3 plugin loaders validate URL path segments for `.`/`..` **before** percent-decoding them, then pass the decoded string to `PathBuf::push`. A `%2F`-prefixed segment decodes to an absolute path, which replaces the cache directory entirely. An attacker who can supply a plugin URL can therefore write attacker-controlled response bytes to any path writable by the hyper-mcp process, outside the WASM sandbox and outside any configured filesystem allowlist. The loader also appends `.meta` to that path and writes a JSON metadata file, so one request writes two attacker-selected files. A second-stage code-execution primitive was demonstrated by overwriting a sandboxed `~/.bashrc` and invoking an interactive shell: the planted command executed. This is not an immediate in-process RCE; it requires a later consumer of the written file.
 
-The bug is reachable only when `dynamic_loading` is enabled and the client can invoke `hyper_mcp-load_plugin`; the default configuration leaves `dynamic_loading` false. The same defect exists in the S3 loader but was not runtime-proven because it requires AWS credentials.
+The bug is reachable only when `dynamic_loading` is enabled and the client can invoke `hyper_mcp-load_plugin`; the default configuration leaves `dynamic_loading` false. The HTTP path was runtime-proven. The same defect exists in the S3 loader and is source-confirmed through the write calls, but was not runtime-proven because it requires AWS credentials.
 
 ### 1.3 Risk Profile
 
@@ -32,7 +33,7 @@ The bug is reachable only when `dynamic_loading` is enabled and the client can i
 | Low | 0 | — |
 | Informational | 0 | — |
 
-Overall risk: **High (8.8)**. Arbitrary write is deterministic and requires no race; code execution requires one additional local shell invocation, which is a common developer/agent workflow.
+Overall risk: **High (CVSS 8.8 provisional)**. The arbitrary write is deterministic and requires no race; code execution requires one additional local shell invocation, which is a common developer/agent workflow. The 8.8 score is provisional: it assumes a network-reachable MCP endpoint, the ability to invoke the load tool (`PR:L`), and `dynamic_loading=true`. A local stdio-only deployment with default settings is a lower-severity case, and no unauthenticated remote primitive was established.
 
 ### 1.4 Recommendation Summary
 
@@ -54,20 +55,22 @@ Overall risk: **High (8.8)**. Arbitrary write is deterministic and requires no r
 
 | ID | Severity | CVSS 3.1 | CWE | Title | Status |
 |----|----------|----------|-----|-------|--------|
-| RT-01 | High | 8.8 | CWE-22 | Path traversal in HTTP/S3 plugin cache path construction allows arbitrary file write and code execution | Verified |
+| RT-01 | High | 8.8 (provisional) | CWE-22 | Path traversal in HTTP/S3 plugin cache path construction allows arbitrary file write with second-stage code execution | Verified; CVSS provisional |
 
 ## 4. Findings Detail
 
-### RT-01 — Path traversal in HTTP/S3 plugin cache path construction allows arbitrary file write and code execution
+### RT-01 — Path traversal in HTTP/S3 plugin cache path construction allows arbitrary file write with second-stage code execution
 
 - **Severity:** High
-- **CVSS 3.1:** 8.8 — `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` — https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H
+- **CVSS 3.1:** 8.8 (provisional) — `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` — https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H
+- **CVSS justification:** Provisional. Assumes a network-reachable MCP endpoint, an actor able to invoke `hyper_mcp-load_plugin` (`PR:L`), and `dynamic_loading=true`; no unauthenticated remote primitive was established. Local stdio-only and default-`dynamic_loading=false` deployments score lower.
 - **CWE:** CWE-22 (Improper Limitation of a Pathname to a Restricted Directory / Path Traversal)
-- **Affected URL/Area:** `src/wasm/http.rs:70-76` (`load_wasm`), `src/wasm/s3.rs:39-45` (`load_wasm`); hyper-mcp 0.8.0–0.8.3, same pattern present in v0.7.4
+- **Affected URL/Area:** `src/wasm/http.rs:70-76` (`load_wasm`), `src/wasm/s3.rs:39-45` (`load_wasm_from_s3_or_cache`)
+- **Affected versions:** `v0.7.4`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.8.3` (source matrix verified in `evidence/10-version-matrix.txt`); runtime proof at `v0.8.3`/`fb2b24f`; pre-`v0.7.4` not assessed
 - **Difficulty to exploit:** Low
-- **Authentication required:** No (requires ability to invoke the MCP tool; transport may be local stdio or an exposed MCP endpoint)
+- **Authentication required:** No at the loader; caller must be able to invoke `hyper_mcp-load_plugin` (CVSS `PR:L`). Transport may be local stdio or an exposed MCP endpoint.
 - **User interaction required:** No (agent/client must issue the tool call; no victim UI action)
-- **Verified at (UTC):** 2026-12-07T15:51:20Z (arbitrary write and `.bashrc` RCE); 2026-12-07T15:53:04Z (negative control)
+- **Verified at (UTC):** 2026-12-07T15:51:20Z (arbitrary write and `.bashrc` second-stage execution); 2026-12-07T15:53:04Z (negative control); version matrix re-verified 2026-12-07T17:04:26Z
 
 #### Issue Description
 
@@ -85,17 +88,17 @@ for path_segment in url.path_segments()... {
 }
 ```
 
-The check inspects the **raw** segment, but the value pushed is the **decoded** segment. `%2F` decodes to `/`; a decoded value beginning with `/` is absolute, and `PathBuf::push` replaces the accumulated path instead of appending. `%2e%2e` similarly becomes `..` after the check. The file is written from the HTTP response before WASM validation runs, so the tool returns a compile error while the file remains on disk.
+The check inspects the **raw** segment, but the value pushed is the **decoded** segment. `%2F` decodes to `/`; a decoded value beginning with `/` is absolute, and `PathBuf::push` replaces the accumulated path instead of appending. `%2e%2e` similarly becomes `..` after the check. The file is written from the HTTP response before WASM validation runs, so the tool returns a compile error while the file remains on disk. The loader also derives `meta_path` by appending `.meta` to the same attacker-controlled path and writes JSON metadata there, so one request writes two attacker-selected files.
 
-The same construction exists in the S3 loader (`src/wasm/s3.rs`). OCI loading is not affected by this specific pattern.
+The same construction and write pattern exists in the S3 loader (`src/wasm/s3.rs`). OCI loading is not affected by this specific pattern.
 
 #### Attack Scenario
 
-An operator enables `dynamic_loading` so an agent can install plugins at runtime. The agent processes attacker-influenced content (a tool result, web page, or repository file) that instructs it to load a plugin from a URL the attacker controls. The URL carries `%2F`-encoded segments pointing at `~/.bashrc`, an SSH `authorized_keys`, a shell profile, a service unit, or any file the hyper-mcp user can write. The attacker's server returns the payload as the response body. hyper-mcp writes the body to the attacker-chosen path. On the next interactive shell, the planted command runs outside the WASM sandbox with the user's privileges.
+An operator enables `dynamic_loading` so an agent can install plugins at runtime. The agent processes attacker-influenced content (a tool result, web page, or repository file) that instructs it to load a plugin from a URL the attacker controls. The URL carries `%2F`-encoded segments pointing at `~/.bashrc`, an SSH `authorized_keys`, a shell profile, a service unit, or any file the hyper-mcp user can write. The attacker's server returns the payload as the response body. hyper-mcp writes the body to the attacker-chosen path and writes JSON metadata to the same path plus `.meta`. On the next interactive shell, the planted command runs outside the WASM sandbox with the user's privileges.
 
 #### Steps to Reproduce / PoC
 
-Prerequisites: Linux x86_64, Rust 1.96.1, Python 3.12, `git`, and a build of the target commit. The PoC scripts are provided in `pocs/`.
+Prerequisites: Linux x86_64, Rust 1.96.1, Python 3.12, `git`, and a build of the target commit. PoC scripts are in `poc/`; they create `/tmp/opencode/hmcp-poc` and its `config.json` automatically, and default to `~/Repos/hyper-mcp/target/release/hyper-mcp` (override with `HMCP_BIN`).
 
 1. Clone and build the vulnerable commit:
    ```bash
@@ -104,17 +107,22 @@ Prerequisites: Linux x86_64, Rust 1.96.1, Python 3.12, `git`, and a build of the
    git checkout fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62
    cargo build --release
    ```
-2. Create a configuration enabling dynamic loading:
-   ```json
-   {"dynamic_loading": true, "plugins": {}}
-   ```
-3. Save the PoC as `poc.py`. It starts a loopback HTTP server that returns a known body, launches `target/release/hyper-mcp` over stdio with that config, and calls `hyper_mcp-load_plugin` with `http://127.0.0.1:<port>/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt`.
-4. Run it:
+2. Optional manual config: `mkdir -p /tmp/opencode/hmcp-poc && cp poc/config.json /tmp/opencode/hmcp-poc/config.json`. The scripts do this automatically when the file is absent.
+3. Run the HTTP write PoC from this repository:
    ```bash
-   python3 poc.py
+   python3 poc/poc_path_traversal.py
    ```
-5. Observe that `/tmp/opencode/hmcp-poc/OWNED.txt` exists with the server body even though the tool reports `isError: true`.
-6. For the RCE demonstration, run `poc_rce_via_bashrc.py`. It sets `HOME=/tmp/opencode/hmcp-poc/home`, writes `.bashrc` through the same traversal, then runs `bash -i -c true`; the planted line creates `RCE_MARKER` containing `RCE_OK`.
+4. Observe that `/tmp/opencode/hmcp-poc/OWNED.txt` exists with the server body even though the tool reports `isError: true`; the companion `OWNED.txt.meta` is also written.
+5. Run the second-stage execution PoC:
+   ```bash
+   python3 poc/poc_rce_via_bashrc.py
+   ```
+6. Observe `BASHRC_WRITTEN: True` and then `MARKER: RCE_OK`; the script writes `.bashrc` through the traversal and runs `bash -i -c true` with a sandboxed `HOME`.
+7. Run the negative control:
+   ```bash
+   python3 poc/negative_control_literal_dotdot.py
+   ```
+8. Observe `ESCAPED_TARGET_EXISTS: False` and the cache path under `$HOME/.cache/hyper-mcp/...`, proving literal `../` is not the primitive.
 
 #### Request
 
@@ -199,13 +207,17 @@ CACHE_SHA256: 64bec3818fa1310fb0205b7096518d3878267c43f66662e6e3f4a26b69c92da4
 
 #### Impact
 
-Any party able to cause the MCP client/agent to call `hyper_mcp-load_plugin` with an attacker-chosen URL can write arbitrary bytes to any file writable by the hyper-mcp process. This bypasses the WASM sandbox, `allowed_paths`, and host-function restrictions because the write happens in the host loader before the plugin is instantiated. Realistic consequences: overwrite shell startup files, SSH `authorized_keys`, `git` hooks, service units, or application configs to obtain code execution or persistence; corrupt or replace files to cause denial of service. The demonstrated `.bashrc` chain yields code execution with the hyper-mcp user's privileges. Because the write is deterministic and requires no race, exploitation is reliable.
+Any party able to cause the MCP client/agent to call `hyper_mcp-load_plugin` with an attacker-chosen URL can write arbitrary bytes to any file writable by the hyper-mcp process. This bypasses the WASM sandbox, `allowed_paths`, and host-function restrictions because the write happens in the host loader before the plugin is instantiated. The loader writes both the chosen file and a `.meta` companion. Realistic consequences: overwrite shell startup files, SSH `authorized_keys`, `git` hooks, service units, or application configs to obtain code execution or persistence; corrupt or replace files to cause denial of service. The demonstrated `.bashrc` chain yields second-stage code execution with the hyper-mcp user's privileges after a later shell invocation; this is not immediate in-process RCE. Because the write is deterministic and requires no race, the write primitive is reliable.
 
 Who can exploit: a remote attacker who controls a plugin URL consumed by an agent, or a local user who can direct the agent. Access needed: the ability to invoke the MCP tool, plus `dynamic_loading` enabled. Scale: deployments that enable runtime plugin loading, especially agent frameworks that ingest untrusted text. Business impact: host compromise, credential theft, persistence, and supply-chain-style abuse of the MCP host.
 
 #### Affected Demographic
 
 Hyper-mcp users who enable `dynamic_loading` (documented feature for runtime plugin install/uninstall) and expose the load tool to an agent or remote MCP client. Default installations with `dynamic_loading: false` are not reachable through this tool, though the defect remains latent in the code.
+
+#### Novelty / duplicate status
+
+Checked 2026-12-07T16:33:08Z and updated 2026-12-07T17:04:26Z. No matching public advisory was identified for this cache path construction. The two existing `hyper-mcp` CVEs are unrelated OCI/Cosign issues: `CVE-2026-108698` (CWE-367) and `CVE-2026-108699` (CWE-347). `GHSA-PHV4-C98F-77H3` is associated with `CVE-2026-108698`, not this HTTP/S3 cache path traversal. NVD, OSV, GitHub security advisories, GitHub issues/PRs, Snyk, and global code search were checked; absence of a public match is not proof that no private report exists.
 
 #### Recommended Fix
 

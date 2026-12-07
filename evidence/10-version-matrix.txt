@@ -1,0 +1,41 @@
+# Affected-version / tag matrix — hyper-mcp cache path construction
+# Captured (UTC): 2026-12-07T17:07:20Z
+# Repo: ~/Repos/hyper-mcp (read-only upstream clone)
+#
+# Method per tag:
+#   git cat-file -t <tag>                 # annotated tag object
+#   git rev-parse <tag>                   # tag object hash
+#   git rev-parse <tag>^{commit}          # peeled commit hash
+#   git log -1 --format='%H %ci %s' <tag>^{commit}
+#   git show <commit>:src/wasm/http.rs | nl -ba | grep -n -E 'path_segment|percent_decode|fs::write'
+#   git show <commit>:src/wasm/s3.rs   | nl -ba | grep -n -E 'path_segment|percent_decode|fs::write'
+#
+# Correction: v0.7.4 tag object is fabcf623..., not b1285f0a...
+#             v0.8.3 tag object is b1285f0a..., not 08353e86...
+#             The commit hashes below are the peeled commits and are the correct refs for source builds.
+
+| Version | Tag object | Peeled commit | Commit date | HTTP filter/decode | HTTP writes | S3 filter/decode | S3 writes |
+|---|---|---|---|---|---|---|---|
+| v0.7.4 | fabcf6238a6e27c00a32006dfeeb681f247e8c50 | 8ae1f15c8116440d4c2537c631647cab9e4996ce | 2026-05-31 13:09:52 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+| v0.8.0 | c62ce0638ffe37535a74aab57a75eb9a968fa025 | ba67e796418c530a6372b01e06935dde31324290 | 2026-06-10 16:05:38 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+| v0.8.1 | d3519b86cb63761b49d2e81fb0257c35a53d0701 | b7ca2f1c6e3426903a401cf0d79af6c1025f8a4a | 2026-06-10 16:59:35 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+| v0.8.2 | 526c5c8e241a485850a9c6d92c6d7d5c9d089ab4 | af5436c9c1c436b1a80f7a23db948bb66128b36e | 2026-06-15 09:41:41 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+| v0.8.3 | b1285f0a9e15e4c9db090adde75e359ff7f86843 | 08353e866c53ff072af932bd977180596a3746f3 | 2026-06-24 14:49:12 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+| HEAD  | n/a | fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62 | 2026-07-07 18:57:20 -0500 | 74-75 | 160-161 | 43-44 | 88-89 |
+
+## Verbatim tag object -> commit resolution
+
+v0.7.4  tag=fabcf6238a6e27c00a32006dfeeb681f247e8c50  commit=8ae1f15c8116440d4c2537c631647cab9e4996ce
+v0.8.0  tag=c62ce0638ffe37535a74aab57a75eb9a968fa025  commit=ba67e796418c530a6372b01e06935dde31324290
+v0.8.1  tag=d3519b86cb63761b49d2e81fb0257c35a53d0701  commit=b7ca2f1c6e3426903a401cf0d79af6c1025f8a4a
+v0.8.2  tag=526c5c8e241a485850a9c6d92c6d7d5c9d089ab4  commit=af5436c9c1c436b1a80f7a23db948bb66128b36e
+v0.8.3  tag=b1285f0a9e15e4c9db090adde75e359ff7f86843  commit=08353e866c53ff072af932bd977180596a3746f3
+HEAD    commit=fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62
+
+## Result
+
+All assessed tags (v0.7.4, v0.8.0, v0.8.1, v0.8.2, v0.8.3) and upstream HEAD contain:
+- HTTPS loader: filter-before-decode at src/wasm/http.rs:74-75; parent creation + wasm and .meta writes at 154-161.
+- S3 loader: filter-before-decode at src/wasm/s3.rs:43-44; parent creation + wasm and .meta writes at 79-89.
+
+PASS — vulnerable construction is continuous across the assessed range. Pre-v0.7.4 not assessed.

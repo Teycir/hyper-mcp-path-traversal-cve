@@ -1,43 +1,11 @@
-    20	
-    21	static REQWEST_CLIENT: OnceCell<Client> = OnceCell::const_new();
-    22	
-    23	trait Authenticator {
-    24	    /// Adds authentication headers to the request if present in auths.
-    25	    fn add_auth(self, auths: &Option<HashMap<Url, AuthConfig>>, url: &Url) -> RequestBuilder;
-    26	}
-    27	
-    28	impl Authenticator for RequestBuilder {
-    29	    fn add_auth(self, auths: &Option<HashMap<Url, AuthConfig>>, url: &Url) -> RequestBuilder {
-    30	        if let Some(auths) = auths {
-    31	            let mut auths: Vec<(&str, &AuthConfig)> =
-    32	                auths.iter().map(|(k, v)| (k.as_str(), v)).collect();
-    33	            auths.sort_by_key(|c| Reverse(c.0.len()));
-    34	            let url = url.to_string();
-    35	            for (k, v) in auths {
-    36	                if url.starts_with(k) {
-    37	                    return match v {
-    38	                        AuthConfig::Basic { username, password } => {
-    39	                            self.basic_auth(username, Some(password))
-    40	                        }
-    41	                        AuthConfig::Token { token } => self.bearer_auth(token),
-    42	                    };
-    43	                }
-    44	            }
-    45	        }
-    46	
-    47	        self
-    48	    }
-    49	}
-    50	
-    51	#[tracing::instrument(skip_all)]
-    52	pub async fn load_wasm(url: &Url, auths: &Option<HashMap<Url, AuthConfig>>) -> Result<Vec<u8>> {
-    53	    let _guard = DOWNLOAD_LOCKS.lock(url).await;
-    54	    if !(url.scheme() == "http" || url.scheme() == "https") {
-    55	        return Err(anyhow!(
-    56	            "Invalid HTTP URL (missing http:// or https://): {url}"
-    57	        ));
-    58	    }
-    59	
+# HTTP loader source excerpt — hyper-mcp v0.8.3
+# Tag object: b1285f0a9e15e4c9db090adde75e359ff7f86843
+# Commit:     08353e866c53ff072af932bd977180596a3746f3
+# Command:    git -C ~/Repos/hyper-mcp show 08353e866c53ff072af932bd977180596a3746f3:src/wasm/http.rs | nl -ba | sed -n '60,165p'
+# Captured:   2026-12-07T17:07:20Z
+# Key lines:  74-75 filter before percent_decode_str; 75 PathBuf::push absolute-replaces;
+#             154-155 create_dir_all(parent); 160 fs::write(&wasm_path); 161 fs::write(meta_path).
+
     60	    let mut wasm_path = cache_dir();
     61	    wasm_path.push(url.scheme());
     62	    if let Some(host) = url.host_str() {
@@ -79,3 +47,68 @@
     98	        }
     99	        _ => {}
    100	    }
+   101	
+   102	    let mut path_str = wasm_path.to_string_lossy().to_string();
+   103	    path_str.push_str(".meta");
+   104	    let meta_path = PathBuf::from(path_str);
+   105	    let mut meta = if meta_path.exists()
+   106	        && let Ok(s) = fs::read_to_string(&meta_path).await
+   107	        && let Ok(m) = serde_json::from_str::<CacheMeta>(&s)
+   108	    {
+   109	        if let Some(etag) = &m.etag {
+   110	            request = request.header(IF_NONE_MATCH, etag);
+   111	        }
+   112	        if let Some(last_modified) = &m.last_modified {
+   113	            request = request.header(IF_MODIFIED_SINCE, last_modified);
+   114	        }
+   115	        m
+   116	    } else {
+   117	        CacheMeta {
+   118	            url: url.as_str().to_string(),
+   119	
+   120	            ..Default::default()
+   121	        }
+   122	    };
+   123	
+   124	    fn header_to_string(response: &Response, name: &str) -> Option<String> {
+   125	        response
+   126	            .headers()
+   127	            .get(name)
+   128	            .and_then(|v| v.to_str().ok())
+   129	            .map(|s| s.to_string())
+   130	    }
+   131	
+   132	    // All failures here are treated as transient (matches prior behaviour):
+   133	    // `backon` retries every `Err` returned by the closure by default, so no
+   134	    // `.when()` predicate is needed.
+   135	    let response = (|| async {
+   136	        let resp = request
+   137	            .try_clone()
+   138	            .ok_or_else(|| anyhow!("Failed to clone request"))?
+   139	            .send()
+   140	            .await?;
+   141	
+   142	        match resp.status() {
+   143	            StatusCode::NOT_MODIFIED | StatusCode::OK => Ok(resp),
+   144	            s => {
+   145	                tracing::warn!(status = s.to_string(), "Unexpected status, retrying...");
+   146	                Err(anyhow!("Unexpected status {s} fetching {url}"))
+   147	            }
+   148	        }
+   149	    })
+   150	    .retry(download_backoff())
+   151	    .await?;
+   152	
+   153	    if response.status() == StatusCode::OK {
+   154	        if let Some(parent) = wasm_path.parent() {
+   155	            fs::create_dir_all(parent).await?;
+   156	        }
+   157	        meta.etag = header_to_string(&response, ETAG.as_str());
+   158	        meta.last_modified = header_to_string(&response, LAST_MODIFIED.as_str());
+   159	        let bytes = &response.bytes().await?;
+   160	        fs::write(&wasm_path, bytes).await?;
+   161	        fs::write(meta_path, serde_json::to_string(&meta)?).await?;
+   162	        Ok(bytes.to_vec())
+   163	    } else {
+   164	        fs::read(wasm_path).await.map_err(|e| e.into())
+   165	    }
