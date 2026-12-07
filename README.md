@@ -4,7 +4,22 @@ CVE-ready disclosure pack for a verified arbitrary-file-write and code-execution
 flaw in [`hyper-mcp-rs/hyper-mcp`](https://github.com/hyper-mcp-rs/hyper-mcp).
 
 **Public repository:** <https://github.com/Teycir/hyper-mcp-path-traversal-cve>
-(tag `v2.5`; `v2.4` is the publication snapshot).
+(tag `v2.7`; `v2.5` is the submitted snapshot).
+
+## Contents
+
+| Section | Covers |
+|---|---|
+| [Finding](#finding) | ID, severity, CVSS, affected versions, reachability, impact |
+| [Attack path](#attack-path) | One-diagram flow from untrusted content to file write |
+| [Reproduce](#reproduce) | Build, run the three PoCs, expected results |
+| [Timeline](#timeline) | Verification through VulnCheck submission |
+| [Evidence](#evidence) | Report, evidence set, PoCs, submission bundle |
+| [Recommended fix](#recommended-fix) | Code fix and quick mitigations |
+| [Build the review archive](#build-the-review-archive) | Reproducible archive and integrity check |
+| [Disclosure status](#disclosure-status) | Contact state, case ID, publication |
+| [Package index](INDEX.md) | Every file, its purpose, and reading order |
+| [License](#license) | Terms of use |
 
 The HTTP and S3 plugin loaders build a cache path from URL path segments. They
 check the **raw** segment for `.`/`..`, then push the **percent-decoded** value
@@ -85,6 +100,28 @@ directory, proving literal `../` is not the primitive.
 
 See [`poc/README.md`](poc/README.md) and [`report.md`](report.md#rt-01--path-traversal-in-https3-plugin-cache-path-construction-allows-arbitrary-file-write-with-second-stage-code-execution).
 
+## Timeline
+
+All timestamps UTC. The full, artifact-linked version is
+[`submission/vulncheck/timeline.md`](submission/vulncheck/timeline.md).
+
+| Time (UTC) | Event |
+|---|---|
+| 2026-12-07T15:51:20Z | HTTP write verified: body and `.meta` sidecar land outside the cache; tool returns `isError: true` |
+| 2026-12-07T15:51:20Z | Second stage verified: planted `~/.bashrc` executed by `bash -i -c true` (`RCE_OK`) |
+| 2026-12-07T15:53:04Z | Negative control: literal `../` stays inside `$HOME/.cache/hyper-mcp/...` |
+| 2026-12-07T15:55:32Z | Full report generated |
+| 2026-12-07T16:33:08Z | Duplicate/novelty sweep: no public match |
+| 2026-12-07T17:11:16Z | `GHSA-phv4-c98f-77h3` confirmed unrelated (CVE-2026-108698); version matrix re-verified |
+| 2026-12-07T17:31:00Z | v2.1: `HOME`/`XDG_CACHE_HOME` isolation; CVSS attack vector deferred to CNA |
+| 2026-12-07T17:44:00Z | v2.2: `.meta` assertion added; evidence 01 regenerated |
+| 2026-12-07T17:45:33Z | v2.3: VulnCheck submission bundle; maintainer notification delegated |
+| 2026-12-07T17:49:42Z | v2.4: package published publicly with a tagged snapshot |
+| 2026-12-07T18:00:02Z | **Submitted to VulnCheck** — case `38ff3169-f8b8-4c4d-b252-26c41f70352b`; tag `v2.5` |
+| TBD | Maintainer notified by VulnCheck |
+| TBD | CVE assignment |
+| TBD | Public advisory / disclosure |
+
 ## Evidence
 
 - [`INDEX.md`](INDEX.md) — package index: every file, its purpose, and a reading order.
@@ -115,13 +152,14 @@ hosts, and run hyper-mcp as an unprivileged account with a read-only home.
 ## Build the review archive
 
 ```bash
-OUT=../hyper-mcp-path-traversal-cve-ready-v2.3.zip bash scripts/make-dist.sh
-bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-v2.3.zip
+OUT=../hyper-mcp-path-traversal-cve-ready-v2.7.zip bash scripts/make-dist.sh
+bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-v2.7.zip
 ```
 
 The archive is built from a clean commit with `git archive`, so it contains no
 `.git/`, no remote URL, no author email, and no Python cache files. The check
-script rejects any archive that ships those or fails either checksum manifest.
+script rejects any archive that ships those or fails any of the three checksum
+manifests.
 
 ## Disclosure status
 
