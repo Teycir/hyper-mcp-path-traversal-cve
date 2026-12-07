@@ -5,12 +5,12 @@
 | Field | Value |
 |---|---|
 | Target | hyper-mcp (hyper-mcp-rs/hyper-mcp) |
-| Version / commit | 0.8.3 / fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62 |
+| Version / commit | 0.8.3 (peeled commit `08353e866c53ff072af932bd977180596a3746f3`); runtime proof at `fb2b24fbbe662d0c01140987d1b6cb5aacf9bb62` |
 | Engagement dir | $HOME/BugBounty/hyper-mcp/20261207/155119 |
 | Generated (UTC) | 2026-12-07T15:55:32Z |
 | Scope | Local build of upstream repository at HEAD; loopback test server; sandbox HOME under /tmp |
 | Status | FINAL — v2 |
-| Revision | v2 (2026-12-07T17:04:26Z): CVSS marked provisional; version matrix added; PoC paths/config made reproducible; S3 write evidence expanded; related-GHSA novelty note added. |
+| Revision | v2 (2026-12-07T17:22:31Z): CVSS marked provisional; version matrix added; PoC paths/config made reproducible; S3 write evidence expanded; related-GHSA novelty note added. |
 | Publication copy | Local absolute home paths replaced with `$HOME` in this report and `evidence/07-negative-control-literal-dotdot.txt`; semantic content unchanged. |
 
 ## 1. Executive Summary
