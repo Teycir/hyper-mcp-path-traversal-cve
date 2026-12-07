@@ -1,4 +1,4 @@
-URL: http://127.0.0.1:60491/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt
+URL: http://127.0.0.1:55343/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt
 POC_HOME: /tmp/opencode/hmcp-poc/home
 XDG_CACHE_HOME: /tmp/opencode/hmcp-poc/home/.cache
 SERVER_HITS: ['/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt']
@@ -6,4 +6,7 @@ TOOL_RESULT: {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text",
 FILE_EXISTS: True
 FILE_BYTES: b'PWNED_BY_HYPERMCP_TRAVERSAL_14193efe8ae9e77bf678470f392fc036f24a621a9f8087a345e3590db30cf7fb'
 FILE_SHA256: 45c11c7a3050e18d491ad75131e26dd89875065a8743bbf5355e29f61a882657
+META_EXISTS: True
+META_CONTENT: {"etag":null,"last_modified":null,"url":"http://127.0.0.1:55343/%2Ftmp%2Fopencode%2Fhmcp-poc%2FOWNED.txt"}
+META_SHA256: c40fcc432526288aabacae54642f12f2b4854cc8d7776e3db7406e815d796d33
 STDERR_TAIL: 

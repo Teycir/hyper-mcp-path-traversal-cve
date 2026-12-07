@@ -56,4 +56,10 @@ if os.path.exists(target):
     d=open(target,"rb").read()
     print("FILE_BYTES:",d)
     print("FILE_SHA256:",hashlib.sha256(d).hexdigest())
+meta=target+".meta"
+print("META_EXISTS:",os.path.exists(meta))
+if os.path.exists(meta):
+    md=open(meta,"rb").read()
+    print("META_CONTENT:",md.decode(errors="replace"))
+    print("META_SHA256:",hashlib.sha256(md).hexdigest())
 print("STDERR_TAIL:",err[-800:])
