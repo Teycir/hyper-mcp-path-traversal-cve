@@ -122,7 +122,7 @@ Quick mitigation: keep `dynamic_loading` false; restrict plugin URLs to trusted 
 
 The reporter has **not** contacted the maintainers. No `SECURITY.md` and no private vulnerability-reporting channel were confirmed for `hyper-mcp-rs/hyper-mcp` at the checked commit. This package is submitted to VulnCheck with the request that **VulnCheck notify the maintainers** and coordinate disclosure.
 
-No CVE ID is assigned or reserved. No fixed embargo date is proposed; timing is deferred to the maintainers/CNA. The reproduction package is provided privately with this submission.
+No CVE ID is assigned or reserved. No fixed embargo date is proposed; timing is deferred to the maintainers/CNA. The reproduction package is public at <https://github.com/Teycir/hyper-mcp-path-traversal-cve> (tag `v2.4`).
 
 ## References
 

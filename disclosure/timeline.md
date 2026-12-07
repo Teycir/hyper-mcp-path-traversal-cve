@@ -12,6 +12,7 @@
 | 2026-12-07T17:31:00Z | v2.1: PoCs isolate `HOME`/`XDG_CACHE_HOME`; CVSS attack vector deferred to CNA; S3 prerequisite stated |
 | 2026-12-07T17:44:00Z | v2.2: HTTP PoC verifies the `.meta` sidecar; evidence 01 regenerated; `SECURITY.md` corrected |
 | 2026-12-07T17:45:33Z | v2.3: VulnCheck submission bundle prepared; maintainer notification delegated to VulnCheck |
+| 2026-12-07T17:49:42Z | Package published publicly at https://github.com/Teycir/hyper-mcp-path-traversal-cve (tag `v2.4`) for the VulnCheck submission |
 | TBD | VulnCheck case opened |
 | TBD | Maintainer notified (by VulnCheck) |
 | TBD | CVE assignment |

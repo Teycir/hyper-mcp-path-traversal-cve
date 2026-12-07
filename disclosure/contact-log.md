@@ -9,6 +9,7 @@ All timestamps UTC.
 | 2026-12-07T16:46:16Z | Prepared upstream notice draft | Not sent; no confirmed channel |
 | 2026-12-07T17:11:16Z | Queried GitHub advisory API for `GHSA-phv4-c98f-77h3` | Exists; maps to unrelated OCI `CVE-2026-108698` |
 | 2026-12-07T17:45:33Z | Prepared VulnCheck submission for HMCP-2026-01 | Maintainer notification delegated to VulnCheck; no message sent by reporter |
+| 2026-12-07T17:49:42Z | Published the package publicly at `https://github.com/Teycir/hyper-mcp-path-traversal-cve` (tag `v2.4`) for the VulnCheck submission | Public repository; no vendor contact |
 
 ## Notes
 

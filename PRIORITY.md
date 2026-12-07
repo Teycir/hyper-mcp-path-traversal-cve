@@ -13,6 +13,8 @@ follows the research if the same issue is reported again.
 | Research completed | 2026-12-07T15:51:20Z (write), 15:53:04Z (negative control) |
 | Report generated | 2026-12-07T15:55:32Z |
 | Package | `hyper-mcp-path-traversal-cve-ready` (this repository) |
+| Public repository | https://github.com/Teycir/hyper-mcp-path-traversal-cve |
+| Package tag | `v2.4` |
 | Maintainer notified | No — notification delegated to VulnCheck with this submission |
 | CVE | None assigned or reserved |
 | CNA | VulnCheck submission prepared 2026-12-07T17:45:33Z; case ID not yet issued |
@@ -29,10 +31,10 @@ follows the research if the same issue is reported again.
 
 ## Independent timestamps
 
-- None captured yet. No Wayback Machine snapshot, Software Heritage visit or
-  other third-party archive of this package exists at submission time.
-- The package is not published to a public repository; it is submitted privately
-  to VulnCheck.
+- Public repository published 2026-12-07T17:49:42Z:
+  <https://github.com/Teycir/hyper-mcp-path-traversal-cve> (tag `v2.4`).
+- No Wayback Machine snapshot, Software Heritage visit or other third-party
+  archive had been captured at publication time.
 
 ## Not claimed
 

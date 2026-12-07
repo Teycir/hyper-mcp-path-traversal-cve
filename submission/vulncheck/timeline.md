@@ -12,6 +12,7 @@
 | 2026-12-07T17:44:00Z | v2.2: HTTP PoC verifies the `.meta` sidecar; evidence 01 regenerated; `SECURITY.md` no longer implies a private channel exists | [`../../evidence/01-path-traversal-http.txt`](../../evidence/01-path-traversal-http.txt) · [`../../SECURITY.md`](../../SECURITY.md) |
 | 2026-12-07T17:45:33Z | VulnCheck submission bundle prepared: paste-ready details, this timeline, plain-language attack path, attacker-cost analysis, range verification, manifest, priority record | [`details-HMCP-2026-01.md`](details-HMCP-2026-01.md) · [`SHA256SUMS`](SHA256SUMS) |
 | 2026-12-07T17:45:33Z | **Decision:** submit HMCP-2026-01 to VulnCheck and delegate maintainer notification to VulnCheck. No vendor message has been sent by the reporter. | [`../../disclosure/contact-log.md`](../../disclosure/contact-log.md) |
+| 2026-12-07T17:49:42Z | Package published publicly as the reproduction package for this submission (tag `v2.4`) | <https://github.com/Teycir/hyper-mcp-path-traversal-cve> |
 | TBD | VulnCheck case opened | — |
 | TBD | Maintainer notified (by VulnCheck) | — |
 | TBD | CVE assignment | — |

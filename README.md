@@ -3,6 +3,9 @@
 CVE-ready disclosure pack for a verified arbitrary-file-write and code-execution
 flaw in [`hyper-mcp-rs/hyper-mcp`](https://github.com/hyper-mcp-rs/hyper-mcp).
 
+**Public repository:** <https://github.com/Teycir/hyper-mcp-path-traversal-cve>
+(tag `v2.4`).
+
 The HTTP and S3 plugin loaders build a cache path from URL path segments. They
 check the **raw** segment for `.`/`..`, then push the **percent-decoded** value
 into a `PathBuf`. `%2F` decodes to `/`; a decoded value beginning with `/` is
@@ -127,6 +130,9 @@ script rejects any archive that ships those or fails either checksum manifest.
   absent upstream, so maintainer notification is delegated to VulnCheck.
 - VulnCheck: submission bundle prepared 2026-12-07T17:45:33Z under
   [`submission/vulncheck/`](submission/vulncheck/); no reporter-to-maintainer contact.
+- Published: 2026-12-07T17:49:42Z at
+  <https://github.com/Teycir/hyper-mcp-path-traversal-cve> (tag `v2.4`); shared with
+  VulnCheck as the public reproduction package.
 - CVE: not assigned. See [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md).
 
 ## License
