@@ -87,6 +87,7 @@ See [`poc/README.md`](poc/README.md) and [`report.md`](report.md#rt-01--path-tra
 
 ## Evidence
 
+- [`INDEX.md`](INDEX.md) — package index: every file, its purpose, and a reading order.
 - [`report.md`](report.md) — full PTES report, FINAL, timestamped.
 - [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md) — triage-ready CVE record.
 - [`evidence/`](evidence/) — raw PoC output, vulnerable source, build metadata,
