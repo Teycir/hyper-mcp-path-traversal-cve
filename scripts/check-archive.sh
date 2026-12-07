@@ -41,6 +41,11 @@ if [ -f "$ROOT/evidence/SHA256SUMS" ]; then
 else
   echo "FAIL: no evidence/SHA256SUMS in archive"; FAILED=1
 fi
+if [ -f "$ROOT/submission/vulncheck/SHA256SUMS" ]; then
+  ( cd "$ROOT/submission/vulncheck" && sha256sum -c SHA256SUMS --quiet ) || { echo "FAIL: vulncheck manifest"; FAILED=1; }
+else
+  echo "FAIL: no submission/vulncheck/SHA256SUMS in archive"; FAILED=1
+fi
 
 if grep -RIE 'AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----' "$ROOT" >/dev/null; then
   echo "FAIL: credential-like material present"; FAILED=1
