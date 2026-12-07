@@ -7,14 +7,15 @@ Subject: Path traversal in HTTP/S3 plugin cache construction (arbitrary file wri
 
 ## Summary
 
-`hyper-mcp` 0.8.0–0.8.3 constructs the plugin cache path from URL path segments.
+`hyper-mcp` 0.7.4–0.8.3 constructs the plugin cache path from URL path segments.
 `src/wasm/http.rs:70-76` and `src/wasm/s3.rs:39-45` validate the raw segment
 against `.`/`..`, then call `PathBuf::push()` with the percent-decoded value. A
 segment such as `%2Ftmp%2Fpwn` decodes to an absolute path and replaces the
 cache directory. The response body is written to that path before WASM
 validation fails. The tool returns an error but the file remains.
 
-This was reproduced at `fb2b24f` / v0.8.3. A `.bashrc` write followed by an
+This was reproduced at upstream `main` `fb2b24f` (loader source identical to
+v0.8.3, tag object `b1285f0...`, peeled commit `08353e8...`). A `.bashrc` write followed by an
 interactive shell executed the planted command outside the WASM sandbox.
 
 ## Preconditions

@@ -66,11 +66,11 @@ Overall risk: **High (CVSS 8.8 provisional)**. The arbitrary write is determinis
 - **CVSS justification:** Provisional. Assumes a network-reachable MCP endpoint, an actor able to invoke `hyper_mcp-load_plugin` (`PR:L`), and `dynamic_loading=true`; no unauthenticated remote primitive was established. Local stdio-only and default-`dynamic_loading=false` deployments score lower.
 - **CWE:** CWE-22 (Improper Limitation of a Pathname to a Restricted Directory / Path Traversal)
 - **Affected URL/Area:** `src/wasm/http.rs:70-76` (`load_wasm`), `src/wasm/s3.rs:39-45` (`load_wasm_from_s3_or_cache`)
-- **Affected versions:** `v0.7.4`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.8.3` (source matrix verified in `evidence/10-version-matrix.txt`); runtime proof at `v0.8.3`/`fb2b24f`; pre-`v0.7.4` not assessed
+- **Affected versions:** `v0.7.4`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.8.3` (source matrix verified in `evidence/10-version-matrix.txt`); runtime proof at upstream `main` `fb2b24f` (loader source identical to `v0.8.3`); pre-`v0.7.4` not assessed
 - **Difficulty to exploit:** Low
 - **Authentication required:** No at the loader; caller must be able to invoke `hyper_mcp-load_plugin` (CVSS `PR:L`). Transport may be local stdio or an exposed MCP endpoint.
 - **User interaction required:** No (agent/client must issue the tool call; no victim UI action)
-- **Verified at (UTC):** 2026-12-07T15:51:20Z (arbitrary write and `.bashrc` second-stage execution); 2026-12-07T15:53:04Z (negative control); version matrix re-verified 2026-12-07T17:04:26Z
+- **Verified at (UTC):** 2026-12-07T15:51:20Z (arbitrary write and `.bashrc` second-stage execution); 2026-12-07T15:53:04Z (negative control); version matrix re-verified 2026-12-07T17:11:16Z
 
 #### Issue Description
 
@@ -159,12 +159,15 @@ MARKER_SHA: 704984d94917e9108dd47ee93714cad1b150078dfd36e828182fe0d82eed07d4
 
 - `evidence/01-path-traversal-http.txt` — SHA256 `4c65a67cc6fc23edaa1ef452fd333405625d564ed7f75b4f315ad179991cf626`
 - `evidence/02-rce-bashrc.txt` — SHA256 `b28ccca0da24e7845a158c5115e36218b161783d80eeb1a30777412bcb816450`
-- `evidence/04-http-vuln-source.txt` — SHA256 `f9a7e5c7361c4839b5f8bf3b1e4fad8de9505be3be6c429ff360b12060f28ea1`
-- `evidence/05-s3-vuln-source.txt` — SHA256 `733c34f88929e4e6597738d40710a5f6f49666690cb3c78f57cc5e8a52d718a3`
+- `evidence/04-http-vuln-source.txt` — SHA256 `b4c3b9a0b6f68b24abd627f6794cb7f9741f7d400e1edfdb2e802f1220b9abd0`
+- `evidence/05-s3-vuln-source.txt` — SHA256 `513b3e54fe94a059dc43541a324e13745942c2d16866f82634ebf5d75e534d61`
 - `evidence/07-negative-control-literal-dotdot.txt` — SHA256 `d18c69519dd93139cd3d52d184b1397fd05e96393eb905fd2f3b456a43fc5540`
-- `pocs/poc_path_traversal.py` — SHA256 `77a8567e0e0a1f384ea768c59d7c5f2a885640a8554aa7ebcbe7d87fa7b9e8fb`
-- `pocs/poc_rce_via_bashrc.py` — SHA256 `574a0f8ba5f8ddf79f606c397111ffd92f7791227d5e97eecc9ef42ffea1e587`
-- `pocs/negative_control_literal_dotdot.py` — SHA256 `87f4fd989cbd7b475d5e4485cde391b5ef5cc84d84ed4389b364ddf23c9e5a76`
+- `evidence/09-cve-novelty-20261207.txt` — SHA256 `f8397825708972bb7b62bf9b014d1221796bb01c210da30b3809913318de38d5`
+- `evidence/10-version-matrix.txt` — SHA256 `93b35977c80fee03c588ecfe0fdf22ec7d3416daecfc73134b07dbe2870daf2f`
+- `poc/config.json` — SHA256 `a583829e4ce303ddd9150b136f050193362f28053f55927445b5c19be2ad63ac`
+- `poc/poc_path_traversal.py` — SHA256 `c78a2cd53c4a78aef24e23a0fb44a1f03a5cb6aa3f8b3a94bd091bef2283d81e`
+- `poc/poc_rce_via_bashrc.py` — SHA256 `2736035906a71150a5b80bdda533bad657c2f98d23f33ee85bb888b19fad8d4a`
+- `poc/negative_control_literal_dotdot.py` — SHA256 `915de08fab36996209e190a3ef81e31665345e8f1ee0a6ed3d8afe76fce62582`
 
 Verbatim PoC output:
 
@@ -243,16 +246,17 @@ Defense in depth: enforce a filesystem sandbox for the host process, disallow wr
 4c65a67cc6fc23edaa1ef452fd333405625d564ed7f75b4f315ad179991cf626  evidence/01-path-traversal-http.txt
 b28ccca0da24e7845a158c5115e36218b161783d80eeb1a30777412bcb816450  evidence/02-rce-bashrc.txt
 9dc6f40823c6c10d4457f551f6c210b72554cebe12634fcc356ff99b72f3c50b  evidence/03-build-metadata.txt
-f9a7e5c7361c4839b5f8bf3b1e4fad8de9505be3be6c429ff360b12060f28ea1  evidence/04-http-vuln-source.txt
-733c34f88929e4e6597738d40710a5f6f49666690cb3c78f57cc5e8a52d718a3  evidence/05-s3-vuln-source.txt
+b4c3b9a0b6f68b24abd627f6794cb7f9741f7d400e1edfdb2e802f1220b9abd0  evidence/04-http-vuln-source.txt
+513b3e54fe94a059dc43541a324e13745942c2d16866f82634ebf5d75e534d61  evidence/05-s3-vuln-source.txt
 4094f9cc0d49295d485d9b676ba9b23975119d91f45c9dc3cc6a20a4d6c696dd  evidence/06-duplicate-check.txt
 d18c69519dd93139cd3d52d184b1397fd05e96393eb905fd2f3b456a43fc5540  evidence/07-negative-control-literal-dotdot.txt
 8d4a1e7d64702aa43fb4584e899fcd1b0828ddc6079612332b2a4afb2eb04023  evidence/08-duplicate-clarification.txt
-49e526bb98a4f38196d2a05d1e27de82e1ec483d8e42de51224d7fd3ecf3a960  evidence/09-cve-novelty-20261207.txt
-a583829e4ce303ddd9150b136f050193362f28053f55927445b5c19be2ad63ac  pocs/config.json
-87f4fd989cbd7b475d5e4485cde391b5ef5cc84d84ed4389b364ddf23c9e5a76  pocs/negative_control_literal_dotdot.py
-77a8567e0e0a1f384ea768c59d7c5f2a885640a8554aa7ebcbe7d87fa7b9e8fb  pocs/poc_path_traversal.py
-574a0f8ba5f8ddf79f606c397111ffd92f7791227d5e97eecc9ef42ffea1e587  pocs/poc_rce_via_bashrc.py
+f8397825708972bb7b62bf9b014d1221796bb01c210da30b3809913318de38d5  evidence/09-cve-novelty-20261207.txt
+93b35977c80fee03c588ecfe0fdf22ec7d3416daecfc73134b07dbe2870daf2f  evidence/10-version-matrix.txt
+a583829e4ce303ddd9150b136f050193362f28053f55927445b5c19be2ad63ac  poc/config.json
+915de08fab36996209e190a3ef81e31665345e8f1ee0a6ed3d8afe76fce62582  poc/negative_control_literal_dotdot.py
+c78a2cd53c4a78aef24e23a0fb44a1f03a5cb6aa3f8b3a94bd091bef2283d81e  poc/poc_path_traversal.py
+2736035906a71150a5b80bdda533bad657c2f98d23f33ee85bb888b19fad8d4a  poc/poc_rce_via_bashrc.py
 ```
 
 ### 5.2 Tools used

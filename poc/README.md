@@ -19,8 +19,10 @@ The scripts expect the binary at:
 ~/Repos/hyper-mcp/target/release/hyper-mcp
 ```
 
-The scripts expand `~/Repos/hyper-mcp/...` via `os.path.expanduser`; edit only
-the `BIN` constant for a different checkout.
+Override with `HMCP_BIN=/path/to/hyper-mcp` if needed. The scripts create
+`/tmp/opencode/hmcp-poc/` and a minimal `config.json` with
+`dynamic_loading: true` if those are absent; they do not require a pre-seeded
+cache directory.
 
 ## Run
 
