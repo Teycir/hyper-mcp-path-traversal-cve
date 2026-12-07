@@ -106,9 +106,8 @@ hosts, and run hyper-mcp as an unprivileged account with a read-only home.
 ## Build the review archive
 
 ```bash
-bash scripts/make-dist.sh
-# -> ../hyper-mcp-path-traversal-cve-ready-<sha>.zip
-bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-<sha>.zip
+OUT=../hyper-mcp-path-traversal-cve-ready-v1.zip bash scripts/make-dist.sh
+bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-v1.zip
 ```
 
 The archive is built from a clean commit with `git archive`, so it contains no

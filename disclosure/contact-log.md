@@ -6,7 +6,7 @@ All timestamps UTC.
 |---|---|---|
 | 2026-12-07T16:33:08Z | Checked NVD, OSV, GitHub advisories/issues/PRs, Snyk, global code search | No matching public report |
 | 2026-12-07T16:33:08Z | Checked upstream repository for `SECURITY.md` and private-reporting metadata | None found in the checked tree |
-| 2026-12-07T17:20:00Z | Prepared upstream notice draft | Not sent; no confirmed channel |
+| 2026-12-07T16:46:16Z | Prepared upstream notice draft | Not sent; no confirmed channel |
 
 ## Notes
 
