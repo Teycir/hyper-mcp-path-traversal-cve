@@ -89,6 +89,11 @@ See [`poc/README.md`](poc/README.md) and [`report.md`](report.md#rt-01--path-tra
 - [`evidence/`](evidence/) — raw PoC output, vulnerable source, build metadata,
   duplicate/novelty checks, negative control.
 - [`poc/`](poc/) — runnable PoCs and config.
+- [`cve-submission/`](cve-submission/) — plain-language attack path, attacker-cost
+  analysis, range verification, submission manifest.
+- [`submission/vulncheck/`](submission/vulncheck/) — paste-ready VulnCheck details
+  and UTC timeline.
+- [`PRIORITY.md`](PRIORITY.md) — priority and provenance record.
 - [`advisory/upstream-notice.md`](advisory/upstream-notice.md) — vendor notice draft.
 - [`disclosure/`](disclosure/) — contact log and timeline.
 
@@ -106,8 +111,8 @@ hosts, and run hyper-mcp as an unprivileged account with a read-only home.
 ## Build the review archive
 
 ```bash
-OUT=../hyper-mcp-path-traversal-cve-ready-v2.zip bash scripts/make-dist.sh
-bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-v2.zip
+OUT=../hyper-mcp-path-traversal-cve-ready-v2.3.zip bash scripts/make-dist.sh
+bash scripts/check-archive.sh ../hyper-mcp-path-traversal-cve-ready-v2.3.zip
 ```
 
 The archive is built from a clean commit with `git archive`, so it contains no
@@ -118,7 +123,10 @@ script rejects any archive that ships those or fails either checksum manifest.
 
 - Verified: 2026-12-07T15:51:20Z (write) and 2026-12-07T15:53:04Z (control).
 - Duplicate/novelty check: 2026-12-07T16:33:08Z, updated 2026-12-07T17:11:16Z; no match for this cache-loader issue; existing GHSA/CVE is unrelated OCI.
-- Vendor notice: draft only; no `SECURITY.md` and no private-reporting field found.
+- Vendor notice: draft only; not sent. `SECURITY.md` and private-reporting fields are
+  absent upstream, so maintainer notification is delegated to VulnCheck.
+- VulnCheck: submission bundle prepared 2026-12-07T17:45:33Z under
+  [`submission/vulncheck/`](submission/vulncheck/); no reporter-to-maintainer contact.
 - CVE: not assigned. See [`CVE-SUBMISSION.md`](CVE-SUBMISSION.md).
 
 ## License
