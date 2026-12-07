@@ -1,0 +1,76 @@
+{
+  "schema": "cve-repo-advisory/1",
+  "repo": "Teycir/hyper-mcp-path-traversal-cve",
+  "as_of": "2026-12-07",
+  "source_of_truth": "This repository's own files. Null means not recorded here; never infer or invent values.",
+  "title": "hyper-mcp: path traversal in HTTP/S3 plugin cache construction",
+  "product": {
+    "name": "hyper-mcp-rs/hyper-mcp",
+    "upstream": "https://github.com/hyper-mcp-rs/hyper-mcp"
+  },
+  "summary": "Verified arbitrary-file-write and code-execution flaw in the plugin cache loader for HTTP and S3 plugins.",
+  "affected": "v0.7.4-v0.8.3 (verified v0.8.3 08353e86); upstream main fb2b24fb loader-identical",
+  "fix_status": "Not recorded in README",
+  "cwe": [
+    "CWE-22"
+  ],
+  "findings": [
+    {
+      "id": "HMCP-2026-01",
+      "title": "Path traversal in HTTP/S3 plugin cache construction -> arbitrary file write and code execution",
+      "severity": "High",
+      "cvss_version": "3.1",
+      "cvss_score": 8.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwe": [
+        "CWE-22"
+      ],
+      "cve": null,
+      "status": "Verified; CVE candidate; submitted to VulnCheck 2026-12-07",
+      "note": "Provisional score"
+    }
+  ],
+  "cve": {
+    "ids": [],
+    "status": "None assigned or reserved (PRIORITY.md)"
+  },
+  "related_cves": [
+    {
+      "id": "CVE-2026-108698",
+      "relation": "GHSA-phv4-c98f-77h3: a different hyper-mcp issue, confirmed unrelated on 2026-12-07"
+    }
+  ],
+  "disclosure": "VulnCheck case 38ff3169-f8b8-4c4d-b252-26c41f70352b submitted 2026-12-07T18:00:02Z; no CVE reserved",
+  "status": "Submitted to VulnCheck 2026-12-07; no CVE assigned.",
+  "notes": [
+    "Public repository is Teycir/hyper-mcp-path-traversal-cve (tag v2.7; v2.5 is the submitted snapshot); the local directory is named `-cve-ready`."
+  ],
+  "files": {
+    "readme": "README.md",
+    "reports": [
+      "report.md"
+    ],
+    "status_records": [
+      "PRIORITY.md"
+    ],
+    "poc": [
+      "poc/"
+    ],
+    "evidence": [
+      "evidence/"
+    ],
+    "submission": [
+      "advisory/",
+      "cve-submission/",
+      "submission/"
+    ],
+    "disclosure": [
+      "disclosure/"
+    ],
+    "assigned_cve_records": [],
+    "checksums": [
+      "SHA256SUMS",
+      "evidence/SHA256SUMS"
+    ]
+  }
+}
